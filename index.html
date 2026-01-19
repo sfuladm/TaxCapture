@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault Pro | Elegant Tax Ledger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+        
+        :root {
+            --bg: #fdfcf9;
+            --accent: #1a1a1a;
+            --card-bg: #ffffff;
+            --border: #f0ede8;
+            --secondary: #6366f1;
+        }
+
+        body { 
+            font-family: 'Instrument Sans', sans-serif; 
+            background-color: var(--bg);
+            /* Soft Abstract Currency Pattern */
+            background-image: radial-gradient(#e5e7eb 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+            color: var(--accent);
+            letter-spacing: -0.01em;
+        }
+
+        .bento-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .bento-card:hover {
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.03);
+            border-color: #e5e2db;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 40px;
+            color: #fdfcf9;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .currency-symbol {
+            font-family: 'Space Grotesk', sans-serif;
+            color: rgba(255,255,255,0.2);
+            position: absolute;
+            right: -20px;
+            bottom: -30px;
+            font-size: 180px;
+            pointer-events: none;
+        }
+
+        .input-minimal {
+            background: #f8f7f4;
+            border-radius: 16px;
+            padding: 14px 20px;
+            width: 100%;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .input-minimal:focus {
+            background: white;
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-pill {
+            background: var(--accent);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-pill:hover {
+            transform: scale(1.02);
+            filter: brightness(1.2);
+        }
+
+        .tag-active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tag-inactive {
+            background: white;
+            color: #71717a;
+            border: 1px solid var(--border);
+        }
+
+        .receipt-container {
+            width: 56px;
+            height: 56px;
+            background: #f8f7f4;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Custom Scrollbar */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="p-6 md:p-16">
+
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- TOP NAVIGATION -->
+        <header class="md:col-span-12 flex justify-between items-center mb-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bento-card flex items-center justify-center text-xl">🏦</div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Vault Pro</h1>
+                    <p class="text-[11px] font-medium text-slate-400 uppercase tracking-widest">Financial Archive</p>
+                </div>
+            </div>
+            <button onclick="openModal()" class="btn-pill shadow-xl">
+                Add Entry
+            </button>
+        </header>
+
+        <!-- MAIN BALANCE (Bento Big) -->
+        <section class="md:col-span-7 hero-gradient p-10 flex flex-col justify-between h-[320px] shadow-2xl fade-in">
+            <div class="currency-symbol">$</div>
+            <div class="space-y-1">
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-widest">Aggregate Taxable Flow</p>
+                <h2 id="totalDisplay" class="text-6xl font-bold tracking-tight">RM 0.00</h2>
+            </div>
+            <div class="flex gap-4">
+                <div class="px-4 py-2 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10">
+                    <p class="text-[9px] uppercase font-bold text-white/50 mb-0.5">Entries</p>
+                    <p id="countDisplay" class="text-sm font-bold">0 Active</p>
+                </div>
+                <div class="px-4 py-2 bg-emerald-500/20 backdrop-blur-md rounded-2xl border border-emerald-500/20">
+                    <p class="text-[9px] uppercase font-bold text-emerald-300 mb-0.5">Status</p>
+                    <p class="text-sm font-bold text-emerald-400">Vault Secure</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIES (Bento Side) -->
+        <section class="md:col-span-5 bento-card p-8 flex flex-col justify-between h-[320px] fade-in" style="animation-delay: 0.1s">
+            <div class="flex justify-between items-start">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400">Tax Segments</h3>
+                <button onclick="openCatModal()" class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center hover:bg-slate-100 transition-colors">+</button>
+            </div>
+            <div id="filterBar" class="flex flex-wrap gap-2 py-4">
+                <!-- Tags here -->
+            </div>
+            <p class="text-[11px] text-slate-400 italic">Filter records by tapping the segments above.</p>
+        </section>
+
+        <!-- RECENT ACTIVITY (Bento Bottom) -->
+        <section class="md:col-span-12 bento-card p-4 fade-in" style="animation-delay: 0.2s">
+            <div class="flex justify-between items-center p-4 border-b border-slate-50 mb-2">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400">Detailed Ledger</h3>
+                <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+            </div>
+            <div id="ledgerList" class="space-y-1 max-h-[600px] overflow-y-auto no-scrollbar">
+                <!-- Records here -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ENTRY MODAL -->
+    <div id="entryModal" class="hidden fixed inset-0 bg-black/20 backdrop-blur-2xl z-50 flex items-center justify-center p-6">
+        <div class="bg-white p-10 w-full max-w-lg rounded-[48px] shadow-2xl space-y-8 fade-in">
+            <header class="flex justify-between items-center">
+                <h2 class="text-3xl font-bold tracking-tight">New Archive</h2>
+                <button onclick="closeModal()" class="p-2 hover:bg-slate-50 rounded-full">✕</button>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Image Slot -->
+                <div class="md:col-span-2 group">
+                    <div id="dropZone" onclick="document.getElementById('receiptInput').click()" class="h-44 border-2 border-dashed border-slate-100 rounded-[32px] bg-slate-50/50 flex flex-col items-center justify-center cursor-pointer hover:bg-indigo-50/50 hover:border-indigo-100 transition-all relative overflow-hidden">
+                        <input type="file" id="receiptInput" class="hidden" accept="image/*" onchange="handleImage(this)">
+                        <div id="uploadUi" class="text-center">
+                            <p class="text-3xl mb-2">📸</p>
+                            <p class="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Drop receipt or click</p>
+                        </div>
+                        <img id="imgPreview" class="hidden absolute inset-0 w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="text-[10px] font-bold uppercase text-slate-400 mb-2 block">Merchant / Details</label>
+                    <input id="inLabel" type="text" placeholder="Apple Store, Starbucks..." class="input-minimal text-lg font-medium">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold uppercase text-slate-400 mb-2 block">Amount</label>
+                    <input id="inVal" type="number" placeholder="0.00" class="input-minimal font-bold">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold uppercase text-slate-400 mb-2 block">Category</label>
+                    <select id="inCat" class="input-minimal appearance-none"></select>
+                </div>
+            </div>
+
+            <button onclick="saveEntry()" class="w-full btn-pill py-5 text-lg shadow-2xl shadow-indigo-200">Seal into Vault</button>
+        </div>
+    </div>
+
+    <!-- CATEGORY MODAL -->
+    <div id="catModal" class="hidden fixed inset-0 bg-black/10 backdrop-blur-xl z-[60] flex items-center justify-center p-6">
+        <div class="bg-white p-10 w-full max-w-sm rounded-[40px] shadow-2xl space-y-6">
+            <h2 class="text-xl font-bold">New Segment</h2>
+            <input id="newCatInput" type="text" placeholder="Health, Tech, Travel..." class="input-minimal">
+            <div class="flex gap-2">
+                <button onclick="closeCatModal()" class="flex-1 py-4 text-xs font-bold text-slate-400">Cancel</button>
+                <button onclick="addCategory()" class="flex-1 btn-pill py-4">Add Segment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="lightBox" class="hidden fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-8 cursor-zoom-out" onclick="this.classList.add('hidden')">
+        <img id="lightBoxImg" class="max-w-full max-h-full rounded-2xl shadow-2xl">
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'vault_bento_pro_v2';
+        let state = {
+            categories: ['Wellness', 'Business', 'Dining', 'Logistics'],
+            entries: [],
+            filter: 'All'
+        };
+
+        function init() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) state = JSON.parse(data);
+            renderAll();
+        }
+
+        function save() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+        }
+
+        function renderAll() {
+            renderFilters();
+            renderList();
+        }
+
+        function renderFilters() {
+            const bar = document.getElementById('filterBar');
+            const select = document.getElementById('inCat');
+            
+            let html = `<button onclick="setFilter('All')" class="px-5 py-2.5 rounded-full text-xs font-bold transition-all ${state.filter === 'All' ? 'tag-active shadow-lg' : 'tag-inactive'}">All</button>`;
+            
+            state.categories.forEach(c => {
+                html += `
+                    <div class="relative group">
+                        <button onclick="setFilter('${c}')" class="px-5 py-2.5 rounded-full text-xs font-bold transition-all ${state.filter === c ? 'tag-active shadow-lg' : 'tag-inactive'}">${c}</button>
+                        <button onclick="deleteCat('${c}')" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[8px] rounded-full hidden group-hover:flex items-center justify-center">✕</button>
+                    </div>
+                `;
+            });
+            bar.innerHTML = html;
+            select.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function setFilter(f) { state.filter = f; renderAll(); }
+
+        function renderList() {
+            const list = document.getElementById('ledgerList');
+            const filtered = state.filter === 'All' ? state.entries : state.entries.filter(e => e.cat === state.filter);
+            
+            let total = state.entries.reduce((sum, e) => sum + e.val, 0);
+            document.getElementById('totalDisplay').innerText = `RM ${total.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            document.getElementById('countDisplay').innerText = `${filtered.length} Recorded`;
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="py-20 text-center text-slate-300 font-bold uppercase tracking-widest text-[10px]">No archives in this segment</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(e => `
+                <div class="flex items-center justify-between p-4 rounded-[24px] hover:bg-[#f8f7f4] transition-all group">
+                    <div class="flex items-center gap-5">
+                        <div class="receipt-container shadow-sm border border-slate-100 cursor-zoom-in" onclick="zoom('${e.img}')">
+                            ${e.img ? `<img src="${e.img}" class="w-full h-full object-cover">` : `<span class="opacity-20">📄</span>`}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">${e.label}</h4>
+                            <div class="flex gap-3 mt-1 items-center">
+                                <span class="text-[9px] font-black uppercase text-indigo-500 tracking-wider">${e.cat}</span>
+                                <span class="text-[9px] font-bold text-slate-300 uppercase tracking-widest">${new Date(e.id).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <span class="font-bold text-slate-900">RM ${e.val.toFixed(2)}</span>
+                        <button onclick="deleteEntry(${e.id})" class="text-slate-200 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        let tempImg = null;
+        function handleImage(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                tempImg = e.target.result;
+                document.getElementById('imgPreview').src = tempImg;
+                document.getElementById('imgPreview').classList.remove('hidden');
+                document.getElementById('uploadUi').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveEntry() {
+            const label = document.getElementById('inLabel').value;
+            const val = parseFloat(document.getElementById('inVal').value);
+            const cat = document.getElementById('inCat').value;
+            if (!label || isNaN(val)) return;
+
+            state.entries.unshift({ id: Date.now(), label, val, cat, img: tempImg });
+            closeModal();
+            save();
+        }
+
+        function deleteEntry(id) { state.entries = state.entries.filter(e => e.id !== id); save(); }
+        function addCategory() {
+            const v = document.getElementById('newCatInput').value.trim();
+            if (v && !state.categories.includes(v)) {
+                state.categories.push(v);
+                document.getElementById('newCatInput').value = '';
+                closeCatModal();
+                save();
+            }
+        }
+        function deleteCat(c) { 
+            state.categories = state.categories.filter(x => x !== c); 
+            if (state.filter === c) state.filter = 'All';
+            save(); 
+        }
+
+        function openModal() { document.getElementById('entryModal').classList.remove('hidden'); }
+        function closeModal() {
+            document.getElementById('entryModal').classList.add('hidden');
+            document.getElementById('inLabel').value = '';
+            document.getElementById('inVal').value = '';
+            document.getElementById('imgPreview').classList.add('hidden');
+            document.getElementById('uploadUi').classList.remove('hidden');
+            tempImg = null;
+        }
+        function openCatModal() { document.getElementById('catModal').classList.remove('hidden'); }
+        function closeCatModal() { document.getElementById('catModal').classList.add('hidden'); }
+        function zoom(src) {
+            if (!src) return;
+            document.getElementById('lightBoxImg').src = src;
+            document.getElementById('lightBox').classList.remove('hidden');
+        }
+
+        init();
+    </script>
+</body>
+</html>
